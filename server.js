@@ -151,7 +151,10 @@ export async function makeServer(database, { secureCookie = false } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const database = await openDatabase({ url: process.env.DATABASE_URL, file: process.env.SQLITE_FILE });
   const server = await makeServer(database, { secureCookie: process.env.SECURE_COOKIE === '1' });
-  server.listen(Number(process.env.PORT ?? 3000), process.env.HOST ?? '127.0.0.1', () => {
-    console.log('MILAMS demonstration listening on port ' + server.address().port);
+  const railway = Boolean(process.env.RAILWAY_PROJECT_ID);
+  const port = Number(process.env.PORT ?? 3000);
+  const host = process.env.HOST ?? (railway ? '0.0.0.0' : '127.0.0.1');
+  server.listen(port, host, () => {
+    console.log('MILAMS demonstration listening on ' + host + ':' + server.address().port);
   });
 }
